@@ -9,6 +9,7 @@ from enemies.zombie_enemy import ZombieEnemy
 from enemies.shield_enemy import ShieldEnemy
 from enemies.archer_enemy import ArcherEnemy
 from enemies.jouster_enemy import JousterEnemy
+from enemies.mage_enemy import MageEnemy
 from entities.projectile import *
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -20,13 +21,14 @@ enemy_2 = SwordEnemy(400, 300)
 enemy_3 = ShieldEnemy(400,300, player=player)
 enemy_4 = ArcherEnemy(400,300,player=player)
 enemy_5 = JousterEnemy(400,300, player=player)
+enemy_6 = MageEnemy(400,300,player=player)
 attack_system = AttackSystem()
 room_gen = RoomGenerator()
 
 blocks = room_gen.generate(0)
-entities = [enemy_5]
+entities = [enemy_6, enemy_1]
 projectiles = ProjectileSystem()
-
+state = "playing"
 running = True
 
 cam = Camera(WIDTH, HEIGHT)
@@ -43,12 +45,16 @@ while running:
 
     # --- UPDATE ---
     for e in entities:
-        if e.update(dt, blocks, player, attack_system, projectiles):
-            entities.remove(e)
-
+        if e.form != "mage":
+            if e.update(dt, blocks, player, attack_system, projectiles):
+                entities.remove(e)
+        else:
+            if e.update(dt, blocks, player, attack_system, projectiles, entities):
+                entities.remove(e)
     projectiles.update(dt, entities + [player], blocks)
 
-    player.update(dt, blocks)
+    if player.update(dt, blocks):
+        state = "Game over"
     attack_system.update(entities + [player], blocks, projectiles, dt)
 
     # --- DRAW ---
@@ -60,11 +66,7 @@ while running:
     for e in entities:
         e.draw(screen, cam)
 
-    for p in projectiles.projectiles:
-        p.draw(screen, cam)
-
-    for ex in projectiles.explosions:
-        ex.draw(screen, cam)
+    projectiles.draw(screen, cam)
 
     player.draw(screen, cam)
 

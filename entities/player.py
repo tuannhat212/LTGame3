@@ -35,6 +35,7 @@ class Player(Entity):
         self.form = forms[num]
 
     def update(self, dt, blocks):
+        if self.health < 0: return True
         x_col, y_col = self.resolve_collision(blocks, dt)
         self.vy += GRAVITY * dt
         self.x += self.vx * dt
@@ -91,7 +92,7 @@ class Player(Entity):
 
         if keys[pygame.K_w] and self.on_ground:
             self.vy = self.jump
-
+        return False
 
     def attack(self, attack_system, pos, projectiles):
         if self.is_stunned or self.attack_cd > 0: return
@@ -111,6 +112,7 @@ class Player(Entity):
         attack_system.spawn_attack(attack)
 
     def take_damage(self, dmg):
+        print(self.health)
         if self.invincibility_timer > 0: 
             return
         self.health -= dmg

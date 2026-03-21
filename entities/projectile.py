@@ -53,6 +53,7 @@ class Arrow(Projectile):
     def __init__(self, x, y, posx, posy, direction, owner):
         dx = posx  - x
         dy = posy - y
+        self.name = "arrow"
 
         angle = math.atan2(dy, dx)
 
@@ -128,22 +129,21 @@ class CannonBall(Projectile):
 class Explosion:
 
     def __init__(self, x, y, radius, damage=2):
-
+        self.name = "explosion"
         self.x = x
         self.y = y
         self.radius = radius
 
         self.damage = damage
+        
+        self.timer = 2   # delay
+        self.alive = True
 
-        self.timer = 0.2   # short life
-        self.has_exploded = False
-
-    def update(self, dt, entities):
-
+    def update(self, dt, entities, blocks):
         self.timer -= dt
 
         # apply damage once
-        if not self.has_exploded:
+        if self.timer < 0:
 
             for e in entities:
 
@@ -154,14 +154,17 @@ class Explosion:
 
                 if dist_sq <= self.radius * self.radius:
                     e.take_damage(self.damage)
+                    e.vx = -(1 - 1/(dx+1))*30
+                    e.vy = -(1 - 1/(dy+1))*30
+                    e.stun(1)
 
-            self.has_exploded = True
-        if self.has_exploded: return True
+            self.alive = False
+        if not self.alive: return True
 
         return True if self.timer <= 0  else False
 
     def draw(self, screen, camera):
-
+        print("draw boom")
         pygame.draw.circle(
             screen,
             (255, 100, 0),
@@ -186,17 +189,18 @@ class ProjectileSystem:
                 self.projectiles.remove(p)
 
         for e in self.explosions[:]:
-
             done = e.update(dt, entities, blocks)
 
             if done:
                 self.explosions.remove(e)
                 
     def append(self, proj):
-        self.projectiles.append(proj)
+        if proj.name == "arrow":
+            self.projectiles.append(proj)
+        if proj.name == "explosion":
+            self.explosions.append(proj)
 
     def draw(self, screen, camera):
-
         for p in self.projectiles:
             p.draw(screen, camera)
 
