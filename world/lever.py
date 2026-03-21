@@ -1,0 +1,2 @@
+class Lever:
+    pass

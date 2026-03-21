@@ -1,0 +1,2 @@
+class LootSystem:
+    pass

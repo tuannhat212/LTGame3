@@ -1,0 +1,204 @@
+import pygame
+from settings import *
+class Projectile:
+
+    def __init__(self, x, y, direction, owner, speed=500, damage=1):
+        import math
+
+        dx = pygame.mouse.get_pos()[0] - x
+        dy = pygame.mouse.get_pos()[1] - y
+
+        angle = math.atan2(dy, dx)
+
+        self.vx = math.cos(angle)
+        self.vy = math.sin(angle)
+        self.x = x
+        self.y = y
+
+        self.direction = direction
+        self.owner = owner
+
+        self.speed = 1200
+        self.damage = damage
+
+        self.alive = True
+
+        self.w = 20
+        self.h = 10
+
+    @property
+    def rect(self):
+        return pygame.Rect(self.x, self.y, self.w, self.h)
+
+    def update(self, dt, entities, blocks):
+        pass
+
+    def draw(self, screen, camera):
+            angle_deg = math.degrees(math.atan2(self.vy, self.vx))
+
+            # tạo surface tạm đúng size rect
+            surf = pygame.Surface(self.rect.size, pygame.SRCALPHA)
+            pygame.draw.rect(surf, (255, 255, 0), (0, 0, *self.rect.size))
+
+            # xoay
+            rotated = pygame.transform.rotate(surf, -angle_deg)
+
+            # vẽ tại vị trí rect (giữ tâm)
+            screen.blit(rotated, rotated.get_rect(center=camera.apply(self.rect).center))
+
+import math
+
+class Arrow(Projectile):
+
+    def __init__(self, x, y, posx, posy, direction, owner):
+        dx = posx  - x
+        dy = posy - y
+
+        angle = math.atan2(dy, dx)
+
+        vx = math.cos(angle)
+        vy = math.sin(angle)
+        super().__init__(x, y, 1, owner, speed=600, damage=1)
+
+        self.vx = vx * self.speed
+        self.vy = vy * self.speed
+
+    def update(self, dt, entities, blocks):
+        print("ASDfadfs")
+        self.vy += GRAVITY * dt
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        # hit entity
+        for e in entities:
+
+            if e is self.owner:
+                continue
+
+            if e.team == self.owner.team:
+                continue
+
+            if self.rect.colliderect(e.rect):
+                e.take_damage(self.damage)
+                self.alive = False
+                return self.alive
+
+        # hit block
+        for b in blocks:
+            if b.solid and self.rect.colliderect(b.rect):
+                self.alive = False
+                return self.alive
+
+        return self.alive
+            
+
+class CannonBall(Projectile):
+
+    def __init__(self, x, y, posx, posy, direction, owner):
+
+        dx = posx - x
+        dy = posy - y
+
+        angle = math.atan2(dy, dx)
+
+        vx = math.cos(angle)
+        vy = math.sin(angle)
+
+        super().__init__(x, y, 0, owner, speed=400, damage=2)
+
+        self.vx = vx * self.speed
+        self.vy = vy * self.speed
+
+        self.gravity = GRAVITY
+
+    def update(self, dt, entities, blocks):
+
+        # movement
+        self.x += self.vx * dt
+
+        self.vy += self.gravity * dt
+        self.y += self.vy * dt
+
+        # hit block → explode
+        for b in blocks:
+            if b.solid and self.rect.colliderect(b.rect):
+                self.alive = False
+                return Explosion(self.x, self.y, 80)
+
+        return None
+class Explosion:
+
+    def __init__(self, x, y, radius, damage=2):
+
+        self.x = x
+        self.y = y
+        self.radius = radius
+
+        self.damage = damage
+
+        self.timer = 0.2   # short life
+        self.has_exploded = False
+
+    def update(self, dt, entities):
+
+        self.timer -= dt
+
+        # apply damage once
+        if not self.has_exploded:
+
+            for e in entities:
+
+                dx = e.x - self.x
+                dy = e.y - self.y
+
+                dist_sq = dx*dx + dy*dy
+
+                if dist_sq <= self.radius * self.radius:
+                    e.take_damage(self.damage)
+
+            self.has_exploded = True
+        if self.has_exploded: return True
+
+        return True if self.timer <= 0  else False
+
+    def draw(self, screen, camera):
+
+        pygame.draw.circle(
+            screen,
+            (255, 100, 0),
+            camera.apply(pygame.Rect(self.x, self.y, 0, 0)).center,
+            self.radius,
+            2
+        )
+
+class ProjectileSystem:
+
+    def __init__(self):
+        self.projectiles = []
+        self.explosions = []
+
+    def update(self, dt, entities, blocks):
+        for p in self.projectiles[:]:
+
+            result = p.update(dt, entities, blocks)
+
+
+            if not p.alive:
+                self.projectiles.remove(p)
+
+        for e in self.explosions[:]:
+
+            done = e.update(dt, entities, blocks)
+
+            if done:
+                self.explosions.remove(e)
+                
+    def append(self, proj):
+        self.projectiles.append(proj)
+
+    def draw(self, screen, camera):
+
+        for p in self.projectiles:
+            p.draw(screen, camera)
+
+        for e in self.explosions:
+            e.draw(screen, camera)
