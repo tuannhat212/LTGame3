@@ -143,14 +143,19 @@ class AttackSystem:
                         item = random.choice(["Potion","Totem","Shield","Amulet", "Cleanse"])
                         if item == "Potion":
                             Potion(player)
+                            player.new_item("Potion")
                         if item == "Totem":
                             Totem(player)
+                            player.new_item("Totem")
                         if item == "Shield":
                             Shield(player)
-                        if item == "Clease":
+                            player.new_item("Shield")
+                        if item == "Cleanse":
                             Cleanse(player)
+                            player.new_item("Cleanse")
                         if item == "Amulet":
                             Amulet(player)
+                            player.new_item("Amulet")
 
                 if result == "toggle_lever":
                     # trigger event

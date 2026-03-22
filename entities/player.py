@@ -2,6 +2,25 @@ from settings import *
 import pygame
 from combat.attack import Attack
 from entities.entity import Entity
+
+class FloatingText:
+    def __init__(self, text, duration=2.0):
+        self.text = text
+        self.timer = duration
+        self.duration = duration
+        self.alpha = 255
+
+    def update(self, dt):
+        self.timer -= dt
+
+        # fade out near the end
+        if self.timer < 0.5:
+            self.alpha = int(255 * (self.timer / 0.5))
+            self.alpha = max(self.alpha, 0)
+
+    def is_dead(self):
+        return self.timer <= 0
+    
 class Player(Entity):
 
     def __init__(self, x, y, w = 40, h = 60):
@@ -28,6 +47,8 @@ class Player(Entity):
         self.life = 0
         self.shield = 0
         self.camera = None
+        self.inventory = []
+        self.messages = []
 
     @property
     def rect(self):
@@ -38,6 +59,11 @@ class Player(Entity):
         self.form = forms[num]
 
     def update(self, dt, blocks):
+        for msg in self.messages:
+            msg.update(dt)
+
+        # remove expired ones
+        self.messages = [m for m in self.messages if not m.is_dead()]
         if self.shield > 0:
             self.shield -= dt
         if self.health < 0:
@@ -131,6 +157,30 @@ class Player(Entity):
         self.health -= dmg
         self.invincibility_timer = 0.2
 
+    def new_item(self, item_name):
+        self.inventory.append(item_name)
+
+        # create message
+        msg = FloatingText(f"You found a {item_name}")
+        self.messages.append(msg)
+
+
     def draw(self, screen, camera):
+        def draw_messages(self, screen, camera, font  = pygame.font.SysFont("arial", 24)):
+
+            base_x = self.rect.centerx
+            base_y = self.rect.top - 10
+
+            for i, msg in enumerate(self.messages):
+
+                text_surf = font.render(msg.text, True, (255,255,255))
+                text_surf.set_alpha(msg.alpha)
+
+                draw_pos = camera.apply(
+                    pygame.Rect(base_x, base_y - i * 25, 0, 0)
+                )
+
+                screen.blit(text_surf, (draw_pos.x - text_surf.get_width()//2, draw_pos.y))
+        draw_messages(screen, self.camera)
         if self.camera is None:self.camera = camera
         pygame.draw.rect(screen, (100, 200, 255), camera.apply(self.rect))
