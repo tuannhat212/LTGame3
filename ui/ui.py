@@ -38,7 +38,6 @@ class UI:
 
         overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
         overlay.fill((0,0,0,150))  # transparent dark
-        screen.blit(overlay, (0,0))
 
         text = self.big_font.render("PAUSED", True, (255,255,255))
         screen.blit(text, (screen.get_width()//2 - 100, screen.get_height()//2 - 50))
