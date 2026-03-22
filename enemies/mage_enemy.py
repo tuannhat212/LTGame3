@@ -53,7 +53,7 @@ class MageEnemy(Enemy):
         self.anim_timer = 0
         self.anim_speed = 0.08 # Adjust for faster/slower walking
         self.facing_right = True
-        self.death_timer = 2
+        self.death_timer = 3
 
     def _load_animation_frames(self):
         """Slices the 13-frame skeleton walk sheet."""
@@ -144,7 +144,7 @@ class MageEnemy(Enemy):
             self.cast_timer = 0
             return
             
-        if abs(self.vx) > 10:
+        if abs(self.vx) > 10 and self.state!="CASTING":
             self.state = "WALKING" 
 
         if self.state == "CASTING":
@@ -291,7 +291,7 @@ class MageEnemy(Enemy):
         if self.state == "CASTING":
             frame = frame.copy()
             # This creates a magical glow effect
-            pygame.draw.circle((100, 100, 0, 100), special_flags=pygame.BLEND_RGBA_ADD)
+            frame.fill((100, 100, 0, 100), special_flags=pygame.BLEND_RGBA_ADD)
 
         # 4. Draw the Sprite centered over the hitbox
         # We offset draw position so the character stands inside the hitbox rect

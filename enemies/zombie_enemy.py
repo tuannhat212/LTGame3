@@ -3,7 +3,7 @@ from enemies.enemy import Enemy
 from settings import *
 import pygame
 class ZombieEnemy(Enemy):
-
+    _ANIMATIONS = None
     def __init__(self, x, y, w = 40, h = 60, player=None):
         super().__init__(x,y,w,h,player)
         self.x = x
@@ -29,6 +29,17 @@ class ZombieEnemy(Enemy):
         self.team = "enemy"
         self.count = 0
         self.death_timer = 2
+        if ZombieEnemy._ANIMATIONS is None:
+            self._load_animations()
+
+        self.current_anim = "idle"
+        self.anim_index = 0
+        self.anim_timer = 0
+        self.anim_speed = 0.12  # slower than mage (zombie vibe)
+
+        self.facing_right = True
+        self.attacking = False
+        self.attack_anim_timer = 0
 
     def behavior(self, dt, player, attack_system, projectiles):
         if self.is_stunned: return
@@ -46,8 +57,77 @@ class ZombieEnemy(Enemy):
 
             attack_system.spawn_attack(Attack(self, "zombie", self.direction))
             self.attack_cd = 0.5
+            self.attacking = True
+            self.attack_anim_timer = 0.4  # match animation duration
+
+    def _load_animations(self):
+        try:
+            ZombieEnemy._ANIMATIONS = {
+                "idle": [],
+                "walk": [],
+                "attack": [],
+                "death": []
+            }
+
+            def load_sheet(path, frame_count):
+                sheet = pygame.image.load(path).convert_alpha()
+                fw = sheet.get_width() // (14)
+                fh = sheet.get_height()
+                frames = []
+                for i in range(14):
+                    j = i % frame_count
+                    
+                    rect = pygame.Rect(j * fw, 0, fw, fh)
+                    frame = sheet.subsurface(rect)
+                    scaled_frame = pygame.transform.scale(frame, (int(self.w * 2.2), int(self.h * 1.2)))
+                    frames.append(scaled_frame)
+                frames[13] = frames[0]
+                return frames
+
+            ZombieEnemy._ANIMATIONS["idle"] = load_sheet("assets/zombie/idle.png", 7)
+            ZombieEnemy._ANIMATIONS["walk"] = load_sheet("assets/zombie/walk.png", 4)
+            ZombieEnemy._ANIMATIONS["attack"] = load_sheet("assets/zombie/attack.png", 14)
+            ZombieEnemy._ANIMATIONS["death"] = load_sheet("assets/zombie/die.png", 9)
+
+        except Exception as e:
+            print("Zombie animation load error:", e)
+            fallback = pygame.Surface((self.w, self.h))
+            fallback.fill((100, 0, 255))
+            ZombieEnemy._ANIMATIONS = {
+                "idle": [fallback],
+                "walk": [fallback],
+                "attack": [fallback],
+                "death": [fallback]
+            }
+    def update_animation(self, dt, player):
+        # Handle attack animation lock
+        if self.attacking:
+            self.current_anim = "attack"
+            self.attack_anim_timer -= dt
+            if self.attack_anim_timer <= 0:
+                self.attacking = False
+        elif self.health <= 0:
+            self.current_anim = "death"
+        elif abs(self.vx) > 10:
+            self.current_anim = "walk"
+        else:
+            self.current_anim = "idle"
+
+        frames = ZombieEnemy._ANIMATIONS[self.current_anim]
+        
+        self.anim_timer += dt
+        if self.anim_timer >= self.anim_speed:
+            self.anim_timer = 0
+            self.anim_index = (self.anim_index + 1) % len(frames)
+
+        # Facing direction
+        if self.x > player.x:
+            self.facing_right = False
+        else:
+            self.facing_right = True
 
     def update(self, dt, blocks, player, attack_system, projectiles, entities):
+        self.update_animation(dt, player)
         self.is_stunned = False
         for e in self.effects:
             if e.update(self, dt):
@@ -106,4 +186,26 @@ class ZombieEnemy(Enemy):
         return pygame.Rect(self.x, self.y, self.w, self.h)
 
     def draw(self, screen, camera):
-        pygame.draw.rect(screen, (100, 0, 255), camera.apply(self.rect))
+        frames = ZombieEnemy._ANIMATIONS[self.current_anim]
+        if self.anim_index > len(frames):
+            print("Adsfaf")
+            self.anim_index = len(frames) - 1
+        base_frame = frames[self.anim_index]
+
+        frame = pygame.transform.scale(
+            base_frame,
+            (int(self.w * 2.0 ) * 2, int(self.h * 1.2 ) * 2)
+        )
+
+        if not self.facing_right:
+            frame = pygame.transform.flip(frame, True, False)
+
+        draw_rect = camera.apply(self.rect)
+
+        screen.blit(
+            frame,
+            (
+                draw_rect.centerx - frame.get_width() // 2,
+                draw_rect.bottom -  self.h * 1.9
+            )
+        )
