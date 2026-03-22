@@ -135,14 +135,14 @@ class Explosion:
 
         self.damage = damage
         
-        self.timer = 2   # delay
+        self.timer = 3   # delay
         self.alive = True
 
     def update(self, dt, entities, blocks):
         self.timer -= dt
 
         # apply damage once
-        if self.timer < 0:
+        if self.timer < 1:
 
             for e in entities:
 
@@ -152,17 +152,24 @@ class Explosion:
                 dist_sq = dx*dx + dy*dy
 
                 if dist_sq <= self.radius * self.radius:
+                    
                     e.take_damage(self.damage)
                     e.vx = -(1 - 1/(dx+1))*30
                     e.vy = -(1 - 1/(dy+1))*30
                     e.stun(1)
 
-            self.alive = False
+            if self.timer < 0:self.alive = False
         if not self.alive: return True
 
         return True if self.timer <= 0  else False
 
     def draw(self, screen, camera):
+        if self.timer < 1:
+            pygame.draw.circle(
+                screen,
+                (255, 100, 0),
+                camera.apply(pygame.Rect(self.x, self.y, 0, 0)).center,
+                self.radius)
         pygame.draw.circle(
             screen,
             (255, 100, 0),

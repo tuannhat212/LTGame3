@@ -166,7 +166,7 @@ class Player(Entity):
 
 
     def draw(self, screen, camera):
-        def draw_messages(self, screen, camera, font  = pygame.font.SysFont("arial", 24)):
+        def draw_messages(screen, camera, font  = pygame.font.SysFont("arial", 24)):
 
             base_x = self.rect.centerx
             base_y = self.rect.top - 10

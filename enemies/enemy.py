@@ -6,7 +6,11 @@ import pygame
 class Enemy(Entity):
 
     def __init__(self, x, y, w, h, player):
-        pass
+        self.x = x
+        self.y = y
+        self.w = w
+        self.h = h
+        self.player = player
 
     def update(self, dt, blocks):
         super().update(dt, blocks)
