@@ -4,7 +4,7 @@ from settings import *
 import pygame
 class ShieldEnemy(Enemy):
 
-    def __init__(self, x, y, w = 40, h = 60, player=None):
+    def __init__(self, x, y, w = 40, h = 60, player=None, boss = False):
         super().__init__(x,y,w,h,player)
         self.x = x
         self.y = y
@@ -29,8 +29,15 @@ class ShieldEnemy(Enemy):
         self.team = "enemy"
         self.count = 0
         self.death_timer = 2
+        self.is_boss = boss
+        if self.is_boss:
+            self.w *= 1.5
+            self.h *= 1.5
+            self.health *= 10
 
-    def behavior(self, dt, player, attack_system, projectiles):
+        self.ent = None
+
+    def behavior(self, dt, player, attack_system, projectiles, entites):
         self.recover_time += dt
         if self.is_stunned: return
         import random
@@ -40,7 +47,7 @@ class ShieldEnemy(Enemy):
         if self.recover_time > 0:
             self.direction = 1 if dx > 0 else -1
             if abs(dx) > 50: self.vx = self.direction * self.speed
-        if (dy > 10 or random.randint(0,100) < 5) and self.on_ground: 
+        if (abs(dy) > 10 or random.randint(0,100) < 5) and self.on_ground: 
             self.vy += self.jump
             self.on_ground = False
         # attack in range
@@ -50,8 +57,9 @@ class ShieldEnemy(Enemy):
                     Attack(self, "shield", self.direction)
                 )
             self.recover_time = -4
+        
 
-    def update(self, dt, blocks, player, attack_system, projectiles):
+    def update(self, dt, blocks, player, attack_system, projectiles, entities):
         self.is_stunned = False
         for e in self.effects:
             if e.update(self, dt):
@@ -80,8 +88,8 @@ class ShieldEnemy(Enemy):
             if finished:
                 self.effects.remove(effect)
         super().update(dt, blocks)
-        self.behavior(dt, player, attack_system, projectiles)
-
+        self.behavior(dt, player, attack_system, projectiles, entities)
+        self.ent = entities
         
         x_col, y_col = self.resolve_collision(blocks, dt)
         self.vy += GRAVITY * dt
@@ -106,6 +114,9 @@ class ShieldEnemy(Enemy):
                 self.health -= dmg*4
             else:
                 self.health -= dmg
+                from enemies.sword_enemy import SwordEnemy
+                self.ent.append(SwordEnemy(self.x, self.y, self.player))
+
             self.invincibility_timer = 0.2
 
     @property

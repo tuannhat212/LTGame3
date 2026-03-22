@@ -143,7 +143,8 @@ class AttackSystem:
 
                 if result == "toggle_lever":
                     # trigger event
-                    pass
+                    if block.related_block in blocks:
+                        blocks.remove(block.related_block)
 
     def build_hitbox(self, attack):
 

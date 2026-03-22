@@ -32,7 +32,6 @@ class JousterEnemy(Enemy):
         self.charging_timer = 1
         self.direction = -1 if player.x - self.x < 0 else 1
 
-
     def behavior(self, dt, player, attack_system, projectiles):
         # 1. Handle Stun
         if self.is_stunned: 
@@ -69,7 +68,7 @@ class JousterEnemy(Enemy):
             self.vx = self.direction * self.speed
 
         # Standard jump logic
-        if (dy > 10 or random.randint(0,100) < 5) and self.on_ground: 
+        if (abs(dy) > 10 or random.randint(0,100) < 5) and self.on_ground: 
             self.vy = self.jump
             self.on_ground = False
 
@@ -79,14 +78,12 @@ class JousterEnemy(Enemy):
             # Spawn the actual hitbox through the attack system
             
 
-    def update(self, dt, blocks, player, attack_system, projectiles):
+    def update(self, dt, blocks, player, attack_system, projectiles, entities):
         self.is_stunned = False
         for e in self.effects:
             if e.update(self, dt):
-                print("asdf")
                 self.effects.remove(e)
             else:
-                print("najka")
                 if e.name == "stun": self.is_stunned = True 
         if self.health <= 0: 
             if self.death_timer <= 0:

@@ -23,15 +23,14 @@ class DamageOverTime(StatusEffect):
 
         while self.timer >= self.tick:
             self.timer -= self.tick
-            print("infect deal: ", self.damage_per_second * 0.1)
-            entity.take_damage(self.damage_per_second * 0.1)
+            entity.take_damage(self.damage_per_second * 0.01)
 
         return self.elapsed >= self.duration
 
 
 class Infection(DamageOverTime):
     def __init__(self, stacks):
-        super().__init__(damage_per_second = stacks, duration=10)
+        super().__init__(damage_per_second = stacks, duration=100)
         self.name = "infect"
 
 

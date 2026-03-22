@@ -6,7 +6,7 @@ from entities.projectile import Explosion
 from enemies.zombie_enemy import ZombieEnemy 
 
 class MageEnemy(Enemy):
-    def __init__(self, x, y, w=40, h=60, player=None):
+    def __init__(self, x, y, w=40, h=60, player=None, boss = False):
         super().__init__(x, y, w, h, player)
         
         # Stats
@@ -21,7 +21,8 @@ class MageEnemy(Enemy):
         self.team = "enemy"
         self.form = "mage"
         self.effects = []
-
+        self.invincibility_timer = 0
+        self.parry_timer = 0
         # Timers
         self.cast_cd = 3.0       # Time between choosing actions
         self.cast_timer = 0      # Delay while "charging" a spell
@@ -38,13 +39,23 @@ class MageEnemy(Enemy):
         self.vy = 0
         self.on_ground = False
 
+        self.is_boss = boss
+        if self.is_boss:
+            self.w *= 1.5
+            self.h *= 1.5
+            self.health *= 10
+
     def behavior(self, dt, player, attack_system, projectiles, entities):
         if self.is_stunned:
             self.state = "IDLE"
             self.cast_timer = 0
             return
         dx = player.x - self.x
-        
+        if abs(dx) > 1200:
+            self.state = "IDLE"
+            self.cast_timer = 0
+            return
+            
         # --- STATE: CASTING (Frozen in place while magic happens) ---
         if self.state == "CASTING":
             self.vx = 0
@@ -69,12 +80,12 @@ class MageEnemy(Enemy):
         if abs(dx) < 250:
             self.vx = (-1 if dx > 0 else 1) * self.speed
         else:
-            self.vx = 0
+            self.vx = (1 if dx > 0 else -1) * self.speed
 
         self.cast_cd -= dt
         if self.cast_cd <= 0:
             self.prepare_action(player, entities)
-        if (random.randint(0,100) < 5) and self.on_ground: 
+        if (random.randint(0,100) < 5 or abs(self.y - player.y) < 10) and self.on_ground: 
             self.vy = self.jump
             self.on_ground = False
 
@@ -96,13 +107,19 @@ class MageEnemy(Enemy):
 
     def execute_action(self, player, projectiles, entities):
         if self.pending_action == "summon":
-            for _ in range(random.randint(1, 2)):
-                z = ZombieEnemy(self.x + random.randint(-40, 40), self.y - random.randint(-50, -20))
+            numb = random.randint(1,2)
+            if self.is_boss: numb = random.randint(3, 6)
+            for _ in range(numb):
+                z = ZombieEnemy(self.x + random.randint(-40, 40), self.y)
                 entities.append(z)
-
+            if self.is_boss: entities.append(MageEnemy(self.x + random.randint(-40, 40), self.y, player=self.player, boss=False))
         elif self.pending_action == "explosion":
             # Spawn explosion directly on player
-            projectiles.append(Explosion(player.rect.centerx, player.rect.centery, 80, 2))
+            projectiles.append(Explosion(player.rect.centerx, player.rect.centery, 80, 10))
+            if self.is_boss:
+                for i in range(random.randint(3,10)):
+                    projectiles.append(Explosion(player.rect.centerx + random.randint(-100, 100), player.rect.centery + random.randint(-100, 100), 80, 2))
+
 
         elif self.pending_action == "teleport":
             if self.teleport_target and self.teleport_target.health > 0:
@@ -110,6 +127,7 @@ class MageEnemy(Enemy):
                 self.teleport_target.x = self.effect_pos.x
                 self.teleport_target.y = self.effect_pos.y
                 self.teleport_target.vy = 0 # Prevent fall speed carryover
+                
 
     def update(self, dt, blocks, player, attack_system, projectiles, entities):
         self.is_stunned = False
@@ -124,7 +142,18 @@ class MageEnemy(Enemy):
         if self.health <= 0: return True
 
         self.behavior(dt, player, attack_system, projectiles, entities)
+        if self.parry_timer > 0:
+            self.parry_timer -= dt
 
+        # invincibility
+        if self.invincibility_timer > 0:
+            self.invincibility_timer -= dt
+        
+        # update effects
+        for effect in self.effects[:]:
+            finished = effect.update(self, dt)
+            if finished:
+                self.effects.remove(effect)
         # Physics
         self.vy += 1000 * dt
         self.y += self.vy * dt
@@ -135,6 +164,12 @@ class MageEnemy(Enemy):
     @property
     def rect(self):
         return pygame.Rect(self.x, self.y, self.w, self.h)
+
+    def take_damage(self, dmg):
+        if self.invincibility_timer > 0: 
+            return
+        self.health -= dmg
+        self.invincibility_timer = 0.2
 
     def draw(self, screen, camera):
         # Draw the Mage
@@ -161,3 +196,5 @@ class MageEnemy(Enemy):
             portal_surf = pygame.Surface((portal_rect.width, portal_rect.height), pygame.SRCALPHA)
             pygame.draw.ellipse(portal_surf, (100, 0, 255, alpha), (0, 0, portal_rect.width, portal_rect.height), 3)
             screen.blit(portal_surf, camera.apply(portal_rect))
+
+    

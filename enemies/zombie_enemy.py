@@ -25,7 +25,7 @@ class ZombieEnemy(Enemy):
 
         self.form = "zombie"
         self.face = 1
-        self.health = 4
+        self.health = 3
         self.team = "enemy"
         self.count = 0
         self.death_timer = 2
@@ -38,7 +38,7 @@ class ZombieEnemy(Enemy):
         if abs(dx)> 1000: return
         self.direction = 1 if dx > 0 else -1
         if abs(dx) > 50: self.vx = self.direction * self.speed
-        if (dy > 10 or random.randint(0,100) < 5) and self.on_ground: 
+        if (abs(dy) > 10 or random.randint(0,100) < 5) and self.on_ground: 
             self.vy += self.jump
             self.on_ground = False
         # attack in range
@@ -47,7 +47,7 @@ class ZombieEnemy(Enemy):
             attack_system.spawn_attack(Attack(self, "zombie", self.direction))
             self.attack_cd = 0.5
 
-    def update(self, dt, blocks, player, attack_system, projectiles):
+    def update(self, dt, blocks, player, attack_system, projectiles, entities):
         self.is_stunned = False
         for e in self.effects:
             if e.update(self, dt):

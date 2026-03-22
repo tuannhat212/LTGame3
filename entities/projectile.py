@@ -65,7 +65,6 @@ class Arrow(Projectile):
         self.vy = vy * self.speed
 
     def update(self, dt, entities, blocks):
-        print("ASDfadfs")
         self.vy += GRAVITY * dt
         self.x += self.vx * dt
         self.y += self.vy * dt
@@ -164,7 +163,6 @@ class Explosion:
         return True if self.timer <= 0  else False
 
     def draw(self, screen, camera):
-        print("draw boom")
         pygame.draw.circle(
             screen,
             (255, 100, 0),

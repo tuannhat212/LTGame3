@@ -2,7 +2,7 @@ import pygame
 
 class Block:
 
-    def __init__(self, x, y, w, h, block_type="solid"):
+    def __init__(self, x, y, w, h, block_type="solid", related_block = None):
 
         self.x = x
         self.y = y
@@ -15,6 +15,7 @@ class Block:
         self.solid = True
         self.breakable = False
 
+        self.related_block = related_block
         self.setup()
 
     def setup(self):
@@ -61,6 +62,7 @@ class Block:
 
         if self.type == "lever":
             self.state = not self.state
+
             return "toggle_lever"
 
     def draw(self, screen, camera):

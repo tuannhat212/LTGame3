@@ -38,7 +38,7 @@ class SwordEnemy(Enemy):
         if abs(dx)> 1000: return
         self.direction = 1 if dx > 0 else -1
         if abs(dx) > 50: self.vx = self.direction * self.speed
-        if (dy > 10 or random.randint(0,100) < 5) and self.on_ground: 
+        if (abs(dy) > 10 or random.randint(0,100) < 5) and self.on_ground: 
             self.vy += self.jump
             self.on_ground = False
         # attack in range
@@ -54,7 +54,7 @@ class SwordEnemy(Enemy):
                 self.attack_cd = 1.5
                 self.count = 0
 
-    def update(self, dt, blocks, player, attack_system, projectiles):
+    def update(self, dt, blocks, player, attack_system, projectiles, entities):
         self.is_stunned = False
         for e in self.effects:
             if e.update(self, dt):

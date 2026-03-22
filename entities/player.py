@@ -25,6 +25,9 @@ class Player(Entity):
         self.face = 1
         self.attack_cd = 0
         self.team = "player"
+        self.life = 0
+        self.shield = 0
+        self.camera = None
 
     @property
     def rect(self):
@@ -35,7 +38,14 @@ class Player(Entity):
         self.form = forms[num]
 
     def update(self, dt, blocks):
-        if self.health < 0: return True
+        if self.shield > 0:
+            self.shield -= dt
+        if self.health < 0:
+            if self.life > 0:
+                self.life -= 1
+                self.health = 1
+                return False
+            return True
         x_col, y_col = self.resolve_collision(blocks, dt)
         self.vy += GRAVITY * dt
         self.x += self.vx * dt
@@ -98,12 +108,14 @@ class Player(Entity):
         if self.is_stunned or self.attack_cd > 0: return
         if self.form == "shield": self.attack_cd = 1.5
         if self.form == "sword": self.attack_cd = 0.5
+        mx, my = pygame.mouse.get_pos()
+        world_x, world_y = self.camera.screen_to_world((mx, my))
         attack = Attack(
             owner=self,
             form=self.form,
-            direction=self.face,
-            posx=pygame.mouse.get_pos()[0],
-            posy=pygame.mouse.get_pos()[1]
+            direction=1 if world_x - self.x >= 0 else -1,
+            posx=world_x,
+            posy=world_y
         )
         if self.form == "bow":
             self.attack_cd = 0.3
@@ -112,11 +124,13 @@ class Player(Entity):
         attack_system.spawn_attack(attack)
 
     def take_damage(self, dmg):
-        print(self.health)
+        if self.shield > 0:
+            self.shield -= dmg
         if self.invincibility_timer > 0: 
             return
         self.health -= dmg
         self.invincibility_timer = 0.2
 
     def draw(self, screen, camera):
+        if self.camera is None:self.camera = camera
         pygame.draw.rect(screen, (100, 200, 255), camera.apply(self.rect))
