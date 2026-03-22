@@ -83,7 +83,7 @@ while running:
 
         if player.update(dt, blocks):
             state = "Game over"
-        attack_system.update(entities + [player], blocks, projectiles, dt)
+        attack_system.update(entities + [player], blocks, projectiles, dt, player)
         room_gen.update(player)
 
     # --- DRAW ---

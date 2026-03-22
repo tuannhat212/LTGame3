@@ -9,7 +9,7 @@ class Potion(Item):
         else:
             player.health  = player.health + 10*eff
 
-        self.name = "Potions"
+        self.name = "Potion"
 
 class Totem(Item):
     def __init__(self, player, eff):

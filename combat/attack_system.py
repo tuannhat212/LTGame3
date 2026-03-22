@@ -1,3 +1,4 @@
+from items.item import *
 import pygame
 ATTACK_DATA = {
 
@@ -67,7 +68,7 @@ class AttackSystem:
 
         self.attacks.append(attack)
 
-    def update(self, entities, blocks, projectiles, dt):
+    def update(self, entities, blocks, projectiles, dt, player = None):
 
         for attack in self.attacks[:]:
 
@@ -136,10 +137,20 @@ class AttackSystem:
 
                 # interaction (lever / chest)
                 result = block.interact(attack)
-
                 if result == "open_chest":
-                    # spawn item here later
-                    pass
+                    if attack.owner == "player":
+                        import random
+                        item = random.choice(["Potion","Totem","Shield","Amulet", "Cleanse"])
+                        if item == "Potion":
+                            Potion(player)
+                        if item == "Totem":
+                            Totem(player)
+                        if item == "Shield":
+                            Shield(player)
+                        if item == "Clease":
+                            Cleanse(player)
+                        if item == "Amulet":
+                            Amulet(player)
 
                 if result == "toggle_lever":
                     # trigger event

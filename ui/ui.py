@@ -10,16 +10,47 @@ class UI:
     # ------------------------
     def draw_player_ui(self, screen, player):
 
-        # health bar
         bar_w = 200
         bar_h = 20
+        x, y = 20, 20
 
-        health_ratio = player.health / player.max_health
+        # avoid division issues
+        if player.max_health <= 0:
+            return
 
-        pygame.draw.rect(screen, (100, 0, 0), (20, 20, bar_w, bar_h))
-        pygame.draw.rect(screen, (255, 0, 0), (20, 20, bar_w * health_ratio, bar_h))
+        # ratios
+        health_ratio = max(player.health, 0) / player.max_health
+        shield_ratio = player.shield / player.max_health
 
-        # lives
+        # ------------------------
+        # BACKGROUND (missing health)
+        # ------------------------
+        pygame.draw.rect(screen, (100, 0, 0), (x, y, bar_w, bar_h))
+
+        # ------------------------
+        # HEALTH (red)
+        # ------------------------
+        pygame.draw.rect(
+            screen,
+            (255, 0, 0),
+            (x, y, bar_w * health_ratio, bar_h)
+        )
+
+        # ------------------------
+        # SHIELD (white overlay)
+        # ------------------------
+        pygame.draw.rect(
+            screen,
+            (255, 255, 255),
+            (x + bar_w * health_ratio, y, bar_w * shield_ratio, bar_h)
+        )
+
+        # outline (clean look)
+        pygame.draw.rect(screen, (255,255,255), (x, y, bar_w, bar_h), 2)
+
+        # ------------------------
+        # LIVES
+        # ------------------------
         text = self.font.render(f"Lives: {player.life}", True, (255,255,255))
         screen.blit(text, (20, 50))
 
