@@ -32,7 +32,7 @@ attack_system = AttackSystem()
 room_gen = RoomGenerator()
 
 blocks = room_gen.get_blocks()
-entities = [enemy_6]
+entities = [enemy_3]
 projectiles = ProjectileSystem()
 ui = UI()
 game_state = GameState.MENU

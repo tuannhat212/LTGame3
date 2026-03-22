@@ -18,9 +18,9 @@ ATTACK_DATA = {
 
     "shield": {
         "delay": 0.25,
-        "duration": 0.15,
-        "damage": 1,
-        "size": (70, 50),
+        "duration": 2,
+        "damage": 2,
+        "size": (70, 100),
         "multi_hit": True,
         "break_block": True
     },
