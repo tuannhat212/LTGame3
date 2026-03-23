@@ -4,13 +4,13 @@ from settings import *
 import pygame
 class ZombieEnemy(Enemy):
     _ANIMATIONS = None
-    def __init__(self, x, y, w = 40, h = 60, player=None):
+    def __init__(self, x, y, w = 40, h = 60, player=None,boss=False):
         super().__init__(x,y,w,h,player)
         self.x = x
         self.y = y
         self.w = w
         self.h = h
-
+        self.dead = True
         self.vx = 0
         self.vy = 0
         self.effects = []
@@ -20,7 +20,7 @@ class ZombieEnemy(Enemy):
         self.is_stunned = False
         self.speed = 100
         self.jump = -500
-
+        self.is_boss = boss
         self.on_ground = False
 
         self.form = "zombie"
@@ -28,7 +28,7 @@ class ZombieEnemy(Enemy):
         self.health = 3
         self.team = "enemy"
         self.count = 0
-        self.death_timer = 2
+        self.death_timer = 1
         if ZombieEnemy._ANIMATIONS is None:
             self._load_animations()
 
@@ -49,7 +49,7 @@ class ZombieEnemy(Enemy):
         if abs(dx)> 1000: return
         self.direction = 1 if dx > 0 else -1
         if abs(dx) > 50: self.vx = self.direction * self.speed
-        if (abs(dy) > 10 or random.randint(0,100) < 5) and self.on_ground: 
+        if (abs(dy) > 100 or random.randint(0,100) < 5) and self.on_ground: 
             self.vy += self.jump
             self.on_ground = False
         # attack in range
@@ -138,7 +138,11 @@ class ZombieEnemy(Enemy):
                 #("najka")
                 if e.name == "stun": self.is_stunned = True 
         if self.health <= 0: 
+            if self.dead:
+                self.anim_index = 0
+                self.dead = False
             if self.death_timer <= 0:
+                
                 return True
             self.death_timer -= dt
             return False
@@ -179,7 +183,7 @@ class ZombieEnemy(Enemy):
             #(self.invincibility_timer)
             return
         self.health -= dmg
-        self.invincibility_timer = 0.2
+        self.invincibility_timer = 1 if self.is_boss else 0.2
 
     @property
     def rect(self):

@@ -49,31 +49,46 @@ class Projectile:
 import math
 
 class Arrow(Projectile):
+    arrow_image = None
 
     def __init__(self, x, y, posx, posy, direction, owner):
+        y = y+50
         dx = posx  - x
         dy = posy - y
         self.name = "arrow"
-
         angle = math.atan2(dy, dx)
 
         vx = math.cos(angle)
         vy = math.sin(angle)
         super().__init__(x, y, 1, owner, speed=600, damage=1)
+        if owner.is_boss: self.damage = 5
 
         self.vx = vx * self.speed
         self.vy = vy * self.speed
+        
+        # Điều chỉnh kích thước hitbox cho phù hợp với mũi tên
+        self.w = 30
+        self.h = 3
+
+        if Arrow.arrow_image is None:
+            try:
+                img = pygame.image.load("assets/player/Archer/arrow.png").convert_alpha()
+                Arrow.arrow_image = pygame.transform.scale(img, (self.w, self.h))
+            except Exception as e:
+                print(f"Lỗi tải ảnh mũi tên: {e}")
+                surf = pygame.Surface((self.w, self.h), pygame.SRCALPHA)
+                pygame.draw.rect(surf, (255, 255, 0), (0, 0, self.w, self.h))
+                Arrow.arrow_image = surf
 
     def update(self, dt, entities, blocks):
         self.vy += GRAVITY * dt
         self.x += self.vx * dt
         self.y += self.vy * dt
+        
         # hit entity
         for e in entities:
-
             if e is self.owner:
                 continue
-
             if e.team == self.owner.team:
                 continue
 
@@ -89,6 +104,20 @@ class Arrow(Projectile):
                 return self.alive
 
         return self.alive
+
+    def draw(self, screen, camera):
+        angle_deg = math.degrees(math.atan2(self.vy, self.vx))
+        surf = pygame.Surface(self.rect.size, pygame.SRCALPHA)
+        pygame.draw.rect(surf, (255, 255, 0), (0, 0, *self.rect.size))
+        rotated_box = pygame.transform.rotate(surf, -angle_deg)
+        draw_rect = camera.apply(self.rect)
+        box_rect = rotated_box.get_rect(center=draw_rect.center)
+        screen.blit(rotated_box, box_rect)
+
+        if Arrow.arrow_image is not None:
+            rotated_image = pygame.transform.rotate(Arrow.arrow_image, -angle_deg)
+            img_rect = rotated_image.get_rect(center=draw_rect.center)
+            screen.blit(rotated_image, img_rect)
             
 
 class CannonBall(Projectile):

@@ -18,7 +18,7 @@ ATTACK_DATA = {
 
     "shield": {
         "delay": 0.25,
-        "duration": 2,
+        "duration": 0.75,
         "damage": 2,
         "size": (70, 100),
         "multi_hit": True,
@@ -135,32 +135,43 @@ class AttackSystem:
                     blocks.remove(block)
                     continue
 
-                # interaction (lever / chest)
                 result = block.interact(attack)
                 if result == "open_chest":
-                    if attack.owner == "player":
+                    if attack.owner == player: 
                         import random
-                        item = random.choice(["Potion","Totem","Shield","Amulet", "Cleanse"])
+                        item = random.choice(["Totem","Shield","Potion"])
+                        
                         if item == "Potion":
-                            Potion(player)
+                            Potion(player, 1) 
                             player.new_item("Potion")
                         if item == "Totem":
-                            Totem(player)
+                            Totem(player, 1)
                             player.new_item("Totem")
                         if item == "Shield":
-                            Shield(player)
+                            Shield(player, 1)
                             player.new_item("Shield")
                         if item == "Cleanse":
-                            Cleanse(player)
+                            Cleanse(player, 1)
                             player.new_item("Cleanse")
                         if item == "Amulet":
-                            Amulet(player)
+                            Amulet(player, 1)
                             player.new_item("Amulet")
 
                 if result == "toggle_lever":
                     # trigger event
-                    if block.related_block in blocks:
-                        blocks.remove(block.related_block)
+                    import random
+                    flag = True
+                    for block in blocks:
+                        if block.type == "chest" and flag:
+                            if block.opened == True and flag:
+                                block.opened = False
+                            elif flag:
+                                player.new_item("nope")
+                                flag = False
+                        if block.type == "lever":
+                            block.x = random.randint(100,9850)
+                            block.y = 2290
+                    if flag: player.new_item("reset")
 
     def build_hitbox(self, attack):
 

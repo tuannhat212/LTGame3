@@ -173,7 +173,7 @@ class MageEnemy(Enemy):
         if self.cast_cd <= 0:
             self.prepare_action(player, entities)
             
-        if (random.randint(0,100) < 5 or abs(self.y - player.y) < 10) and self.on_ground and not self.state == "CASTING": 
+        if (random.randint(0,100) < 5 or abs(self.y - player.y) < 100) and self.on_ground and not self.state == "CASTING": 
             self.vy = self.jump
             self.on_ground = False
 
@@ -252,7 +252,7 @@ class MageEnemy(Enemy):
     def take_damage(self, dmg):
         if self.invincibility_timer <= 0:
             self.health -= dmg
-            self.invincibility_timer = 0.2
+            self.invincibility_timer = 1 if self.is_boss else 0.2
         else:
             return
     def set_state(self, new_state):

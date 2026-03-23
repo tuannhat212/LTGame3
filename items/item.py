@@ -4,10 +4,10 @@ class Item:
 
 class Potion(Item):
     def __init__(self, player, eff):
-        if player.health + 10*eff > player.max_health:
+        if player.health + 30*eff > player.max_health:
             player.health = player.max_health
         else:
-            player.health  = player.health + 10*eff
+            player.health  = player.health + 30*eff
 
         self.name = "Potion"
 

@@ -80,8 +80,30 @@ class UI:
 
         screen.fill((20,20,30))
 
-        title = self.big_font.render("MY GAME", True, (255,255,255))
-        start = self.font.render("Press ENTER to Start", True, (200,200,200))
+        title = self.big_font.render("KNIGHT'S BATTLE", True, (255,255,255))
+        start = self.font.render("Press ANY keys to Start", True, (200,200,200))
+        stuff1 = self.font.render("w,a,s,d to move", True, (200,200,200)) 
+        stuff2 = self.font.render("1,2,3 to change form", True, (200,200,200))
+        stuff3 = self.font.render("left click to attack", True, (200,200,200)) 
 
-        screen.blit(title, (screen.get_width()//2 - 120, 150))
-        screen.blit(start, (screen.get_width()//2 - 130, 300))
+        center_x = screen.get_width() // 2
+
+        screen.blit(title, title.get_rect(center=(center_x, 150)))
+        screen.blit(start, start.get_rect(center=(center_x, 300)))
+        screen.blit(stuff1, stuff1.get_rect(center=(center_x, 400)))
+        screen.blit(stuff2, stuff2.get_rect(center=(center_x, 450)))
+        screen.blit(stuff3, stuff3.get_rect(center=(center_x, 500)))
+
+    def draw_gameover(self, screen, score):
+
+        screen.fill((20,20,30))
+
+        title = self.big_font.render("KNIGHT'S BATTLE", True, (255,255,255))
+        start = self.font.render("Press ANY keys to Restart", True, (200,200,200))
+        stuff1 = self.font.render(f"Your score: {score}" , True, (200,200,200)) 
+
+        center_x = screen.get_width() // 2
+
+        screen.blit(title, title.get_rect(center=(center_x, 150)))
+        screen.blit(start, start.get_rect(center=(center_x, 300)))
+        screen.blit(stuff1, stuff1.get_rect(center=(center_x, 400)))

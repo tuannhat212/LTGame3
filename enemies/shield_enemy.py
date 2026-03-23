@@ -20,15 +20,15 @@ class ShieldEnemy(Enemy):
         self.is_stunned = False
         self.speed = 200
         self.jump = -500
-
+        self.dead = True
         self.on_ground = False
         self.recover_time = 4
         self.form = "shield"
         self.face = 1
-        self.health = 4
+        self.health = 10
         self.team = "enemy"
         self.count = 0
-        self.death_timer = 1.8
+        self.death_timer = 1
         self.is_boss = boss
         if self.is_boss:
             self.w *= 1.5
@@ -98,7 +98,7 @@ class ShieldEnemy(Enemy):
         if self.recover_time > 0:
             self.direction = 1 if dx > 0 else -1
             if abs(dx) > 50: self.vx = self.direction * self.speed
-        if (abs(dy) > 40 or random.randint(0,100) < 5) and self.on_ground: 
+        if (abs(dy) > 100 or random.randint(0,100) < 5) and self.on_ground and not self.attacking and self.current_anim != "idle": 
             self.vy += self.jump
             self.on_ground = False
         # attack in range
@@ -153,6 +153,9 @@ class ShieldEnemy(Enemy):
                 #("najka")
                 if e.name == "stun": self.is_stunned = True 
         if self.health <= 0: 
+            if self.dead:
+                self.anim_index = 0
+                self.dead = False
             if self.death_timer <= 0:
                 return True
             self.death_timer -= dt
@@ -191,17 +194,19 @@ class ShieldEnemy(Enemy):
         return False
 
     def take_damage(self, dmg):
+        self.face = 1 if self.facing_right else -1
         side = self.player.x - self.x
         self.recover_time = 4
         if self.invincibility_timer <= 0:
             if side*self.face < 0:
                 self.health -= dmg*4
+                print(self.face)
             else:
                 self.health -= dmg
                 from enemies.sword_enemy import SwordEnemy
-                if self.is_boss: self.ent.append(SwordEnemy(self.x, self.y, player=self.player))
+                self.ent.append(SwordEnemy(self.x, self.y, player=self.player))
 
-            self.invincibility_timer = 0.2
+            self.invincibility_timer = 1 if self.is_boss else 0.2
 
     @property
     def rect(self):

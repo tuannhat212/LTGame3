@@ -4,7 +4,7 @@ from settings import *
 import pygame
 class JousterEnemy(Enemy):
 
-    def __init__(self, x, y, w = 40, h = 60, player=None):
+    def __init__(self, x, y, w = 60, h = 80, player=None):
         super().__init__(x,y,w,h,player)
         self.x = x
         self.y = y
